@@ -1,0 +1,38 @@
+:root{ --navy:#374f87; --navy-ink:#fff; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --navy:#aebdf0; --navy-ink:#111; } }
+:root[data-theme="dark"]{ --navy:#aebdf0; --navy-ink:#111; }
+
+/* "← Home" text link used at the top of these screens */
+.textback{display:flex;align-items:center;gap:6px;height:44px;font-size:18px;color:var(--ink)}
+
+/* Attention Map */
+.am-title{text-align:center;font-size:38px;margin:34px 0 26px}
+.am-card{margin-top:0;padding:18px 18px 20px}
+.am-kicker{margin:0 0 2px;font-size:15px;font-weight:700;color:var(--blue-ink)}
+.am-kicker.spaced{margin-top:26px}
+.am-list{margin:0}
+.am-list > div{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:18px}
+.am-list dt{color:var(--ink)}
+.am-list dd{margin:0;font-weight:700;color:var(--ink)}
+.am-list.ruled{margin-top:6px}
+.am-list.ruled > div{border-bottom:1px solid var(--blue-line)}
+.cta{width:100%;height:68px;margin-top:16px;padding:0 24px;display:flex;justify-content:space-between;align-items:center;border-radius:14px;font-size:19px;font-weight:700}
+.cta.dark{background:var(--on-bg);color:var(--on-ink)}
+.cta.outline{background:var(--field);color:var(--ink);border:1.5px solid var(--line)}
+.am-card + .cta{margin-top:18px}
+
+/* Set a daily goal */
+.goal-title{font-size:36px;margin:22px 0 4px}
+.fld-label{display:block;margin:26px 0 10px;font-size:18px;font-weight:700;color:var(--muted)}
+.select{width:100%;height:66px;padding:0 22px;display:flex;justify-content:space-between;align-items:center;
+  border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:14px;font-size:20px}
+.hint{margin:10px 0 0;font-size:15px;color:var(--muted)}
+.cta-save{width:100%;height:66px;margin-top:28px;text-align:center;background:var(--navy);color:var(--navy-ink);
+  border-radius:14px;font-size:18px;font-weight:700;transition:transform .12s}
+.cta-save:active{transform:scale(.98)}
+.link-center{display:block;width:100%;margin-top:28px;text-align:center;font-size:18px;font-weight:700;color:var(--navy)}
+.opt b:last-child{margin-bottom:0}
+
+/* Unit labels beside the duration wheels */
+.unit{position:relative;margin:0 10px 0 2px;font-size:17px;font-weight:600;color:var(--muted)}
+.cta-save:disabled{opacity:.4}
