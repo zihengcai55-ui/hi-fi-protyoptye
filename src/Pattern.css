@@ -38,9 +38,6 @@
 
 .insight{margin:18px 0 6px;font-size:16px;font-weight:700;line-height:1.4}
 .src{margin:0 0 4px;font-size:14px;color:var(--muted)}
-.row.blue{background:var(--blue-bg);color:var(--blue-ink)}
-.bar{height:10px;margin-top:12px;border-radius:6px;background:var(--blue-line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--blue-ink)}
 
 /* Activity details */
 .act-title{font-size:36px;margin:22px 0 10px}
@@ -55,3 +52,5 @@
 .src-foot{margin:44px 0 0}
 .src-foot b{display:block;margin-bottom:4px;font-size:16px}
 .src-foot span{font-size:15px;color:var(--muted)}
+
+.daylabel.night-selected{outline:1px solid var(--blue-ink);outline-offset:1px;border-radius:6px;color:var(--blue-ink)}

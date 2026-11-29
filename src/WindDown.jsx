@@ -12,7 +12,7 @@ export default function WindDown({ reminder, onSave, onBack }) {
     <>
       <Header onBack={onBack} />
       <h1>Wind Down</h1>
-      <p className="wd-intro">Get a gentle reminder if you’re still on a social app at the time you choose.</p>
+      <p className="wd-intro">Choose when to get a reminder to start getting ready for bed.</p>
 
       <span className="wd-label" id="wd-label">Remind me at</span>
       <button className="wd-field" aria-labelledby="wd-label" aria-haspopup="dialog" onClick={() => setOpen(true)}>
@@ -24,7 +24,7 @@ export default function WindDown({ reminder, onSave, onBack }) {
       </button>
 
       <button className="wd-save" onClick={() => { onSave(time); setSaved(true); }}>Save reminder</button>
-      {saved && <p className="wd-note" role="status">Reminder set for {time}.</p>}
+      {saved && <p className="wd-note" role="status">Bedtime reminder set for {time}.</p>}
 
       {open && (
         <TimeSheet title="Remind me at" value={time}

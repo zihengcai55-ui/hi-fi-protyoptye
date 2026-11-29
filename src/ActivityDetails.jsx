@@ -18,12 +18,12 @@ export default function ActivityDetails({ sel, go }) {
 
   return (
     <>
-      <BackLink label="Weekly Pattern" onClick={() => go("pattern")} />
+      <BackLink label="Weekly activity" onClick={() => go("pattern")} />
       <h1 className="act-title">Activity details</h1>
       <p className="act-date">{DAY_NAMES[day]} {date.getDate()} {MONTHS[date.getMonth()]} · {range}</p>
 
       <p className="act-total">{minutes(list)} min total</p>
-      <p className="act-sub">App activity {wholeDay ? "on this day" : "in this time block"}</p>
+      <p className="act-sub">App activity {wholeDay ? "between 08:00 and midnight" : "in this time block"}</p>
 
       {list.map((s, i) => (
         <div className="act-card" key={i}>

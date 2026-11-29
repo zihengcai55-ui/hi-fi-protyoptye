@@ -11,6 +11,46 @@ const pad = (n) => String(n).padStart(2, "0");
 export const fmt = (min) => `${pad(Math.floor(min / 60) % 24)}:${pad(min % 60)}`;
 export const blockStart = (b) => 8 * 60 + b * 120;
 
+const PLANNED_BEDTIME = 23 * 60;
+const NIGHT_SESSIONS = [
+  [["TikTok", 6, 30], ["YouTube", 35, 52]],
+  [["Instagram", 0, 18], ["TikTok", 23, 40]],
+  [["YouTube", 3, 30], ["Instagram", 34, 45]],
+  [["Snapchat", 0, 8], ["Instagram", 14, 25]],
+  [["Instagram", 2, 10], ["YouTube", 12, 18]],
+  [["TikTok", 3, 16], ["Instagram", 21, 30]],
+  [["Instagram", 0, 20], ["YouTube", 20, 35]],
+];
+
+function afterBedtime(date) {
+  const weekday = (date.getDay() + 6) % 7;
+  return NIGHT_SESSIONS[weekday].map(([app, start, end]) => ({
+    app, start: PLANNED_BEDTIME + start, end: PLANNED_BEDTIME + end,
+  }));
+}
+
+export function recentNights(now = new Date()) {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (7 - index));
+    const weekday = (date.getDay() + 6) % 7;
+    const activity = afterBedtime(date);
+    const lastUse = activity.at(-1)?.end;
+    const totals = new Map();
+    activity.forEach(({ app, start, end }) => totals.set(app, (totals.get(app) ?? 0) + end - start));
+
+    return {
+      date,
+      day: DAY_SHORT[weekday],
+      label: `${DAY_NAMES[weekday]} ${date.getDate()} ${MONTHS[date.getMonth()]}`,
+      nightLabel: `${DAY_NAMES[weekday]} night · ${date.getDate()} ${MONTHS[date.getMonth()]}`,
+      planned: fmt(PLANNED_BEDTIME),
+      lastUse: lastUse == null ? null : fmt(lastUse),
+      min: lastUse == null ? 0 : lastUse - PLANNED_BEDTIME,
+      apps: [...totals].map(([name, min]) => ({ name, min })).sort((a, b) => b.min - a.min),
+    };
+  });
+}
+
 // Small seeded random generator: same date + block always gives the same numbers
 function mulberry32(a) {
   return function () {
@@ -40,11 +80,19 @@ const CHANCE = [0.3, 0.35, 0.4, 0.4, 0.45, 0.6, 0.85, 0.8]; // evenings are busi
 export function sessions(week, day, block) {
   const d = dayDate(week, day);
   const r = mulberry32((d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) * 10 + block);
-  if (r() > CHANCE[block] + (day >= 5 ? 0.08 : 0)) return [];
+  const now = new Date();
+  const blockEnd = blockStart(block) + 120;
+  const observedUntil = now.toDateString() === d.toDateString()
+    ? Math.min(blockEnd, now.getHours() * 60 + now.getMinutes()) : blockEnd;
+  const nightly = block === BLOCKS - 1
+    ? afterBedtime(d).filter(({ start }) => start < observedUntil)
+      .map((session) => ({ ...session, end: Math.min(session.end, observedUntil) }))
+    : [];
+  if (r() > CHANCE[block] + (day >= 5 ? 0.08 : 0)) return nightly;
 
   const evening = block >= 5;
   const count = 1 + Math.floor(r() * (evening ? 3 : 2));
-  const end0 = blockStart(block) + 120;
+  const end0 = block === BLOCKS - 1 ? Math.min(PLANNED_BEDTIME, observedUntil) : observedUntil;
   let cursor = blockStart(block) + Math.floor(r() * 25);
   const out = [];
   for (let i = 0; i < count; i++) {
@@ -53,7 +101,7 @@ export function sessions(week, day, block) {
     out.push({ app: SIM_APPS[Math.floor(r() * SIM_APPS.length)], start: cursor, end: cursor + dur });
     cursor += dur + 6 + Math.floor(r() * 25);
   }
-  return out;
+  return [...out, ...nightly];
 }
 
 export const minutes = (list) => list.reduce((t, s) => t + (s.end - s.start), 0);

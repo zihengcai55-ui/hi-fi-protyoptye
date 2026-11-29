@@ -12,6 +12,7 @@ export function Wheel({ values, value, onChange, label }) {
 
   useEffect(() => {
     ref.current.scrollTop = values.indexOf(value) * ITEM;
+    return () => clearTimeout(timer.current);
   }, []);
 
   function handleScroll() {

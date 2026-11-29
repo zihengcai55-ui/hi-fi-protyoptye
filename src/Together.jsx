@@ -12,12 +12,12 @@ const PLANS = [
   "Play football or hit the gym · 1 hr",
 ];
 
-export default function Together({ buddy, update, go }) {
+export default function Together({ buddy, update, go, back = "buddyhome" }) {
   const [pick, setPick] = useState(null); // the plan whose confirm pop-up is open
 
   return (
     <>
-      <Header onBack={() => go("buddyhome")} />
+      <Header onBack={() => go(back)} />
       <h1>Do something together</h1>
       <p className="wd-intro">Swap some scrolling for real time with {FRIEND}.</p>
 
