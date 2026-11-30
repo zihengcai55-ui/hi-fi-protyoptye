@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { DEMO_INSTALLED_APPS } from "./constants";
-import { advanceClock, currentClock, workMinutesLeft } from "./workHours";
+import { advanceClock, currentClock, effectiveWorkForApp, workMinutesLeft } from "./workHours";
 import "./PhoneSimulator.css";
 
 const demoSeconds = (minutes) => Math.min(minutes * 4, 20);
@@ -36,7 +36,7 @@ function AppPrompt({ session, minutes, work, setPhase, openBreak, goHome, planWi
         <h3>You’re in your focus hours</h3>
         <p>{app} has a focus schedule from {start} to {end}.</p>
         <button className="simulator-primary" onClick={goHome}>Return to phone home</button>
-        <button className="simulator-cancel" onClick={() => setPhase(session.afterFocus)}>Open anyway</button>
+        <button className="simulator-cancel" onClick={() => setPhase("open")}>Open anyway</button>
       </>
     );
   }
@@ -133,19 +133,25 @@ export default function PhoneSimulator({ settings, goals, schedules, showClock, 
       time,
       phase: current.phase === "work" ? "open"
         : current.phase === "focus" && workMinutesLeft(time, current.focusHours) === 0
-          ? current.afterFocus : current.phase,
+          ? "open" : current.phase,
     });
   }
 
   const checkedApps = settings.on ? settings.apps : [];
   const willCheck = (app) => checkedApps.includes(app);
-  const work = settings.work;
-  const workEnabled = !!session && work.enabled && willCheck(session.app);
+  const globalWork = settings.work.mode === "global";
+  const showWorkBadges = showClock && settings.work.enabled;
+  const work = effectiveWorkForApp(settings.work, session?.app);
+  const hasWorkReminder = (app) =>
+    settings.work.enabled && (globalWork ? willCheck(app) : effectiveWorkForApp(settings.work, app).enabled);
+  const workEnabled = !!session && hasWorkReminder(session.app);
   const timeLeft = session ? workMinutesLeft(session.time, work) : 0;
   const workDue = workEnabled && work.every < timeLeft ? work.every : Infinity;
   const breakDue = session?.breakRemaining ?? Infinity;
-  const phase = session?.phase === "work" && (!workEnabled || session.workSettings !== work)
-    ? "open" : session?.phase;
+  const phase = session?.phase;
+  if (phase === "work" && (!workEnabled || session.workSettings !== work)) {
+    setSession({ ...session, phase: "open" });
+  }
 
   // Each timed event advances the preview clock by its configured duration.
   useEffect(() => {
@@ -178,12 +184,12 @@ export default function PhoneSimulator({ settings, goals, schedules, showClock, 
   }, [session, phase, workDue, breakDue, work]);
 
   function launch(app) {
-    const level = willCheck(app) ? settings.level : null;
     const time = clockOverride || currentClock();
     const focusHours = schedules[app];
-    const afterFocus = level === "firm" ? "cooldown" : level === "standard" ? "intent" : "open";
-    const phase = focusHours && workMinutesLeft(time, focusHours) > 0 ? "focus" : afterFocus;
-    setSession({ app, phase, time, focusHours, afterFocus,
+    const duringFocus = focusHours && workMinutesLeft(time, focusHours) > 0;
+    const level = !duringFocus && willCheck(app) ? settings.level : null;
+    const phase = duringFocus ? "focus" : level === "firm" ? "cooldown" : level === "standard" ? "intent" : "open";
+    setSession({ app, phase, time, focusHours,
                  cooldown: settings.cooldownMinutes, gentle: level === "gentle" });
   }
 
@@ -219,11 +225,12 @@ export default function PhoneSimulator({ settings, goals, schedules, showClock, 
             {(showClock || workEnabled) && (
               <div className="simulator-allowance">
                 {phase === "open" && Number.isFinite(workDue) ? (
-                  <WorkCountdown key={`${session.time}-${work.start}-${work.end}-${work.every}`}
+                  <WorkCountdown key={`${settings.work.mode}-${session.time}-${work.start}-${work.end}-${work.every}`}
                                  seconds={workDemoSeconds(workDue)} minutes={work.every} reminderFirst={workDue < breakDue} />
                 ) : (
-                  <small>{!workEnabled ? (work.enabled && settings.on && !willCheck(session.app)
-                    ? `${session.app} isn’t selected in Purpose Check.` : "Work Mode is off.")
+                  <small>{!settings.work.enabled ? "Work Mode is off."
+                    : !workEnabled ? (globalWork && !settings.on ? "Global Work Mode is paused while Purpose Check is off."
+                      : `Work Mode is off for ${session.app}.`)
                     : timeLeft === 0 ? "Outside work hours · no Work Mode reminder"
                     : workDue === Infinity ? "Work hours end before the next reminder."
                     : "Work Mode is active"}</small>
@@ -266,13 +273,16 @@ export default function PhoneSimulator({ settings, goals, schedules, showClock, 
         ) : (
           <div className="simulator-home">
             <h3>Phone home</h3>
-            <p role="status">{!settings.on ? "Purpose Check is off." : checkedApps.length
+            <p role="status">{showWorkBadges && DEMO_INSTALLED_APPS.some(hasWorkReminder)
+              ? (globalWork ? "Open an app selected in Purpose Check to try the global schedule."
+                : "Open an app with Work Mode on to try its reminders.")
+              : !settings.on ? "Purpose Check is off." : checkedApps.length
               ? "Tap an app with a checkmark to try Purpose Check."
               : "Choose apps in Purpose Check to test a reminder."}</p>
             <div className="simulator-app-grid">
               {DEMO_INSTALLED_APPS.map((app, index) => {
                 const checked = willCheck(app);
-                const workOn = showClock && checked && work.enabled;
+                const workOn = showWorkBadges && hasWorkReminder(app);
                 const indicator = `simulator-app-check-${index}`;
                 return (
                   <button key={app} aria-label={app} aria-describedby={checked || workOn ? indicator : undefined}

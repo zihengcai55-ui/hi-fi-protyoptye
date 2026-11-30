@@ -1,45 +1,45 @@
 .simulator{min-width:0;margin:22px 16px 32px;color:var(--ink)}
-.simulator > h2{margin:0 0 12px;font-size:17px;letter-spacing:-.01em}
-.simulator-screen{position:relative;isolation:isolate;min-height:560px;overflow:hidden;border:6px solid #15161b;border-radius:32px;background:#202941;color:#f5f6fb;box-shadow:0 12px 32px #0003}
+.simulator > h2{margin:0 0 12px;font-size:1.0625rem;letter-spacing:-.01em}
+.simulator-screen{position:relative;isolation:isolate;min-height:560px;overflow:hidden;border:6px solid #15161b;border-radius:32px;background:var(--screen);color:var(--ink);box-shadow:0 12px 32px #0003}
 .simulator-home,.simulator-app{min-height:548px;padding:25px 18px 42px}
-.simulator-home{background:linear-gradient(155deg,#35496a,#222d49 56%,#252439)}
+.simulator-home{background:var(--sim-wallpaper)}
 .simulator-app{background:var(--screen);color:var(--ink)}
-.simulator-home h3,.simulator-app h3{margin:0;line-height:1.15;font-size:23px;letter-spacing:-.025em}
-.simulator-home p,.simulator-app-note{margin:7px 0 22px;color:#e0e5ef;font-size:13px}
+.simulator-home h3,.simulator-app h3{margin:0;line-height:1.15;font-size:1.4375rem;letter-spacing:-.025em}
+.simulator-home p,.simulator-app-note{margin:7px 0 22px;color:var(--ink);font-size:0.8125rem}
 .simulator-app-note{color:var(--muted)}
 .simulator-app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px}
-.simulator-app-grid button{display:grid;justify-items:center;align-content:start;gap:5px;min-width:0;padding:3px 0;text-align:center;font-size:11px;overflow-wrap:anywhere}
-.simulator-icon{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:#d5e0ff;color:#202c4d;font-size:21px;font-weight:750}
+.simulator-app-grid button{display:grid;justify-items:center;align-content:start;gap:5px;min-width:0;padding:3px 0;text-align:center;font-size:0.6875rem;overflow-wrap:anywhere}
+.simulator-icon{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:#d5e0ff;color:#202c4d;font-size:1.3125rem;font-weight:750}
 .simulator-icon[data-color="1"]{background:#efd9ec;color:#452d54}
 .simulator-icon[data-color="2"]{background:#d8eadf;color:#234638}
 .simulator-icon[data-color="3"]{background:#f2e0c3;color:#4b3729}
-.simulator-icon-check{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:19px;height:19px;border:2px solid #26304b;border-radius:50%;background:#b6e5d2;color:#15382b;font-size:11px;font-weight:800}
-.simulator-app-flag{color:#c6eedf;font-size:9px;line-height:1.1}
+.simulator-icon-check{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:1.1875rem;height:1.1875rem;border:2px solid #26304b;border-radius:50%;background:#b6e5d2;color:#15382b;font-size:0.6875rem;font-weight:800}
+.simulator-app-flag{color:var(--green-ink);font-size:0.5625rem;line-height:1.1}
 .simulator-reopen{margin:0 0 14px}
-.simulator-back{margin-bottom:20px;color:var(--blue-ink);font-size:13px;font-weight:700}
-.simulator-allowance{display:grid;gap:4px;margin-bottom:14px;padding:11px;border-radius:10px;background:var(--blue-bg);color:var(--blue-ink);font-size:14px}
-.simulator-allowance small{font-size:11px}
+.simulator-back{margin-bottom:20px;color:var(--blue-ink);font-size:0.8125rem;font-weight:700}
+.simulator-allowance{display:grid;gap:4px;margin-bottom:14px;padding:11px;border-radius:10px;background:var(--blue-bg);color:var(--blue-ink);font-size:0.875rem}
+.simulator-allowance small{font-size:0.6875rem}
 .simulator-mock-content{display:grid;gap:8px;margin-bottom:14px}
 .simulator-mock-content div,.simulator-mock-content span{border-radius:8px;background:var(--line)}
 .simulator-mock-content div{height:84px}
 .simulator-mock-content span{width:65%;height:7px}
 .simulator-mock-content span + span{width:45%;margin-bottom:7px}
 .simulator-scrim{position:absolute;z-index:1;inset:0;display:flex;align-items:flex-end;background:#101423a8}
-.simulator-prompt{width:100%;padding:19px 16px 28px;background:var(--screen);color:var(--ink);border-radius:19px 19px 0 0}
-.simulator-prompt h3{margin:0 0 13px;font-size:19px;letter-spacing:-.02em}
-.simulator-prompt p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.simulator-prompt{width:100%;max-height:100%;overflow:auto;padding:19px 16px 28px;background:var(--screen);color:var(--ink);border-radius:19px 19px 0 0}
+.simulator-prompt h3{margin:0 0 13px;font-size:1.1875rem;letter-spacing:-.02em}
+.simulator-prompt p{margin:0 0 12px;color:var(--muted);font-size:0.8125rem}
 .simulator-prompt .simulator-eyebrow{margin-bottom:6px;color:var(--blue-ink);font-weight:750}
-.simulator-primary,.simulator-secondary,.simulator-cancel{display:block;width:100%;min-height:42px;padding:8px 10px;text-align:center;font-size:13px;font-weight:650}
+.simulator-primary,.simulator-secondary,.simulator-cancel{display:block;width:100%;min-height:42px;padding:8px 10px;text-align:center;font-size:0.8125rem;font-weight:650}
 .simulator-primary,.simulator-secondary{margin-top:6px;border-radius:9px}
 .simulator-primary{color:var(--on-ink);background:var(--on-bg)}
 .simulator-secondary{border:1px solid var(--line);background:var(--field)}
 .simulator-cancel{margin:4px 0 -3px;color:var(--blue-ink)}
 .simulator-home-bar{position:absolute;z-index:2;left:50%;bottom:9px;width:78px;height:4px;transform:translateX(-50%);border-radius:99px;background:#fff;mix-blend-mode:difference;pointer-events:none}
 @media (min-width:740px){.simulator{position:sticky;top:28px;margin:0}}
-.simulator-inline{justify-self:start;padding:3px 0;color:var(--blue-ink);font-size:13px;font-weight:700}
+.simulator-inline{justify-self:start;padding:3px 0;color:var(--blue-ink);font-size:0.8125rem;font-weight:700}
 .simulator-primary:disabled{opacity:.48}
 
 .simulator-clock{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--screen)}
-.simulator-clock label{display:grid;gap:4px;font-size:13px;font-weight:650}
-.simulator-clock input{min-height:36px;padding:4px 8px;font:inherit;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:7px}
-.simulator-clock button{padding:7px 0;color:var(--blue-ink);font-size:12px;font-weight:650}
+.simulator-clock label{display:grid;gap:4px;min-width:0;font-size:0.8125rem;font-weight:650}
+.simulator-clock input{min-width:0;min-height:36px;padding:4px 8px;font:inherit;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:7px}
+.simulator-clock button{padding:7px 0;color:var(--blue-ink);font-size:0.75rem;font-weight:650}

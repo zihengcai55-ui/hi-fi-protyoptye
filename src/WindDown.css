@@ -2,25 +2,29 @@
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --field:#222226; } }
 :root[data-theme="dark"]{ --field:#222226; }
 
-.wd-intro{font-size:18px;line-height:1.5;color:var(--muted);margin:0 0 22px;max-width:34ch}
-.wd-label{display:block;font-size:17px;font-weight:700;margin:0 0 8px}
+.wd-intro{font-size:1.125rem;line-height:1.5;color:var(--muted);margin:0 0 22px;max-width:34ch}
+.wd-label{display:block;font-size:1.0625rem;font-weight:700;margin:0 0 8px}
 
 .wd-field{
   width:100%;height:56px;padding:0 18px;display:flex;justify-content:space-between;align-items:center;
   background:var(--field);border:1.5px solid var(--line);border-radius:12px;
-  font-size:19px;font-variant-numeric:tabular-nums;color:var(--ink)
+  font-size:1.1875rem;font-variant-numeric:tabular-nums;color:var(--ink)
 }
 .wd-save{
   width:100%;height:58px;margin-top:16px;padding:0 18px;
-  background:var(--dark);color:#fff;border-radius:14px;font-size:18px;transition:transform .12s
+  background:var(--dark);color:#fff;border-radius:14px;font-size:1.125rem;transition:transform .12s
 }
-.wd-save:active{transform:scale(.98)}
-.wd-note{margin:14px 2px 0;font-size:15px;color:var(--green-ink)}
+.wd-save:enabled:active{transform:scale(.98)}
+.wd-save:disabled{opacity:.5}
+.wd-note{margin:14px 2px 0;font-size:0.9375rem;color:var(--green-ink)}
+.wd-note-inactive{color:var(--muted)}
+.wd-cancel{display:block;min-height:44px;margin:8px auto 0;padding:0 12px;color:var(--muted);font-size:0.9375rem;font-weight:650}
+.wd-cancel:hover{text-decoration:underline}
 
 /* Bottom sheet with the clock wheels */
 .sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;animation:wd-fade .15s}
-.sheet{width:100%;background:var(--screen);border-radius:22px 22px 0 0;padding:20px 22px 28px;animation:wd-rise .22s ease-out}
-.sheet h2{margin:0;font-size:18px;font-weight:700}
+.sheet{width:100%;max-height:100%;overflow:auto;background:var(--screen);border-radius:22px 22px 0 0;padding:20px 22px 28px;animation:wd-rise .22s ease-out}
+.sheet h2{margin:0;font-size:1.125rem;font-weight:700}
 
 .wheels{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:220px;margin:12px 0 18px}
 .band{position:absolute;left:0;right:0;top:88px;height:44px;border-radius:10px;background:var(--blue-bg);pointer-events:none}
@@ -31,10 +35,10 @@
 .wheel::-webkit-scrollbar{display:none}
 .wheel-item{
   display:block;width:100%;height:44px;text-align:center;scroll-snap-align:center;
-  font-size:26px;font-variant-numeric:tabular-nums;color:var(--muted);opacity:.55
+  font-size:1.625rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);opacity:.55
 }
 .wheel-item.on{color:var(--ink);opacity:1;font-weight:700}
-.colon{position:relative;font-size:26px;font-weight:700}
+.colon{position:relative;font-size:1.625rem;font-weight:700}
 
 @keyframes wd-fade{from{opacity:0}to{opacity:1}}
 @keyframes wd-rise{from{transform:translateY(40px)}to{transform:none}}

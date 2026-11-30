@@ -64,12 +64,12 @@ export default function PurposeCheck({ settings, update, go }) {
                         help="The simulator uses a shorter wait."
                         onSave={(cooldownMinutes) => update({ cooldownMinutes })} />
         )}
-
-        <button className="pc-row" disabled={!on} onClick={() => go("workmode")}>
-          <div><h4>Work Mode</h4><p>Optional · Set hours and interval.</p></div>
-          <span className="chev">›</span>
-        </button>
       </div>
+      <button className="pc-advanced" onClick={() => go("workmode")}>
+        <strong>Advanced settings</strong>
+        <span className="pc-advanced-description">Schedule work reminders</span>
+        <span className="pc-advanced-arrow" aria-hidden="true">›</span>
+      </button>
 
       {appsOpen && (
         <AppPicker selected={apps} multiple onPick={toggleApp} onClose={closeAppPicker} />
