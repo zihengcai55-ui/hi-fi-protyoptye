@@ -21,7 +21,7 @@ function ScheduleFields({ schedule, onChange }) {
           <small>End</small><b>{schedule.end}</b>
         </button>
       </div>
-      {schedule.start === schedule.end && <p className="warn" role="status">Choose different start and end times.</p>}
+      {schedule.start === schedule.end && <p className="warn" role="status">Choose different start and end times</p>}
 
       <MinutesField label="Remind me every (minutes)" minutes={schedule.every} max={1439}
                     onSave={(every) => onChange({ every })} />
@@ -55,7 +55,7 @@ export default function WorkMode({ work, purposeApps, purposeOn, updateWork, upd
 
   return (
     <>
-      <Header onBack={() => go("purpose")} />
+      <Header backLabel="Purpose Check" onBack={() => go("purpose")} />
       <h1>Work Mode</h1>
 
       <label className="work-toggle">
@@ -64,6 +64,9 @@ export default function WorkMode({ work, purposeApps, purposeOn, updateWork, upd
                onChange={(event) => updateWork({ enabled: event.target.checked })} />
         <span className="work-switch" aria-hidden="true" />
       </label>
+      {!purposeOn && (
+        <p className="sec-help" role="status">Work reminders are paused while Purpose Check is off</p>
+      )}
 
       <fieldset className="work-scope">
         <legend>Schedule</legend>
@@ -83,12 +86,11 @@ export default function WorkMode({ work, purposeApps, purposeOn, updateWork, upd
 
       {isGlobal ? (
         <>
-          <p className="sec-help">One schedule for the apps selected in Purpose Check.</p>
+          <p className="sec-help">One schedule for the apps selected in Purpose Check</p>
           <button className="pc-row pc-apps" onClick={() => go("purpose")}>
             <span>
               <strong>Purpose Check apps</strong>
               <span className="pc-app-summary">{purposeApps.join(", ") || "No apps selected"}</span>
-              {!purposeOn && <span className="pc-app-summary">Reminders paused while Purpose Check is off.</span>}
             </span>
             <span className="chev" aria-hidden="true">›</span>
           </button>
@@ -96,7 +98,7 @@ export default function WorkMode({ work, purposeApps, purposeOn, updateWork, upd
         </>
       ) : (
         <>
-          <p className="sec-help">Select multiple apps, then set a schedule for each.</p>
+          <p className="sec-help">Select multiple apps, then set a schedule for each</p>
           <button className="pc-row pc-apps" ref={chooseApps} aria-haspopup="dialog"
                   aria-expanded={pickerOpen} onClick={() => setPickerOpen(true)}>
             <span>

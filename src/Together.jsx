@@ -12,37 +12,72 @@ const PLANS = [
   "Play football or hit the gym · 1 hr",
 ];
 
-export default function Together({ buddy, update, go, back = "buddyhome" }) {
-  const [pick, setPick] = useState(null); // the plan whose confirm pop-up is open
+function CustomActivitySheet({ onSend, onClose }) {
+  const [name, setName] = useState("");
+  const [duration, setDuration] = useState("");
+  const activityName = name.trim();
+  const durationText = duration.trim();
+  const minutes = Number(durationText);
+  const validDuration = durationText === "" || (/^\d+$/.test(durationText) && Number.isSafeInteger(minutes) && minutes > 0);
+
+  return (
+    <Sheet title="Create your own activity" onClose={onClose} cancelLabel="Cancel"
+           actionLabel={`Send plan to ${FRIEND}`} actionDisabled={!activityName || !validDuration}
+           onAction={() => onSend(durationText ? `${activityName} · ${minutes} min` : activityName)}>
+      <div className="custom-activity-fields">
+        <label>
+          Activity name
+          <input type="text" placeholder="e.g. Revise together" value={name}
+                 onChange={(event) => setName(event.target.value)} />
+        </label>
+        <label>
+          Duration in minutes (optional)
+          <input type="text" inputMode="numeric" value={duration} aria-invalid={!validDuration}
+                 aria-describedby={!validDuration ? "custom-duration-error" : undefined}
+                 onChange={(event) => setDuration(event.target.value)} />
+        </label>
+        {!validDuration && <p id="custom-duration-error" className="warn" role="status">Enter a whole number of minutes greater than zero</p>}
+      </div>
+    </Sheet>
+  );
+}
+
+export default function Together({ buddy, update, onBack, backLabel }) {
+  const [pick, setPick] = useState(null);
 
   return (
     <>
-      <Header onBack={() => go(back)} />
+      <Header backLabel={backLabel} onBack={onBack} />
       <h1>Do something together</h1>
-      <p className="wd-intro">Swap some scrolling for real time with {FRIEND}.</p>
+      <p className="wd-intro">Swap some scrolling for real time with {FRIEND}</p>
 
       {PLANS.map((p) => (
         <button key={p} className="pc-row plan" onClick={() => setPick(p)}>
-          <h4>{p}</h4><span className="chev">›</span>
+          <h4>{p}</h4><span className="chev" aria-hidden="true">›</span>
         </button>
       ))}
+      <button className="pc-row plan" aria-haspopup="dialog" onClick={() => setPick("custom")}>
+        <h4>Create your own activity</h4><span className="chev" aria-hidden="true">＋</span>
+      </button>
 
       {buddy.plan && (
-        <div className="sent" role="status">
+        <div className="sent activity-sent" role="status">
           <b>Plan sent to {FRIEND}</b>
-          <p>{buddy.plan}. Waiting for {FRIEND} to accept.</p>
+          <p>{buddy.plan} · Waiting for {FRIEND} to accept</p>
           <button className="cancel" onClick={() => update({ plan: null })}>Cancel plan</button>
         </div>
       )}
 
-      <p className="hint">Plans you both finish count as a streak day. Only the plan is shared, never your app activity.</p>
+      <p className="hint">Finish a plan together to add a streak day while keeping your app activity private</p>
 
-      {pick && (
+      {pick === "custom" && <CustomActivitySheet onSend={(plan) => update({ plan })} onClose={() => setPick(null)} />}
+
+      {pick && pick !== "custom" && (
         <Sheet title={`Suggest to ${FRIEND}`} onClose={() => setPick(null)}
                actionLabel={`Send plan to ${FRIEND}`} onAction={() => update({ plan: pick })}>
           <div className="notice">
             <b>{pick}</b>
-            <p>If you both finish it, it counts as a streak day.</p>
+            <p>If you both finish it, it counts as a streak day</p>
           </div>
         </Sheet>
       )}

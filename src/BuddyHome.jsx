@@ -10,11 +10,11 @@ const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MET = ["Mon", "Tue", "Wed"]; // simulated: days you both met your goal
 const MESSAGES = ["You’ve got this", "Proud of you today", "Keep it going"];
 const FROM_MAYA = [
-  { when: "Yesterday", text: "Proud of you for putting your phone down. Same tomorrow?" },
-  { when: "Tuesday", text: "Nice streak. Keep it going!" },
+  { when: "Yesterday", text: "Proud of you for putting your phone down — same tomorrow?" },
+  { when: "Tuesday", text: "Nice streak, keep it going!" },
 ];
 
-export default function BuddyHome({ buddy, update, go }) {
+export default function BuddyHome({ buddy, update, go, onBack, backLabel }) {
   const { share, left } = buddy;
   const [sheet, setSheet] = useState(null); // "send" | "inbox" | null
   const [msg, setMsg] = useState(MESSAGES[0]);
@@ -22,13 +22,13 @@ export default function BuddyHome({ buddy, update, go }) {
 
   return (
     <>
-      <Header onBack={() => go("buddy")} />
+      <Header backLabel={backLabel} onBack={onBack} />
       <h1>Buddy System</h1>
-      <p className="wd-intro">Work towards your goals with one friend.</p>
+      <p className="wd-intro">Work towards your goals with one friend</p>
 
       <section className="pc-card buddy-card">
         <h2>You and {FRIEND} · 1 streak freeze left</h2>
-        <p>3-day shared streak · You both met your goals Monday to Wednesday.</p>
+        <p>3-day shared streak · You both met your goals Monday to Wednesday</p>
         <div className="days">
           {WEEK.map((d) => (
             <span key={d} className={"day" + (MET.includes(d) ? " met" : "")}
@@ -41,8 +41,8 @@ export default function BuddyHome({ buddy, update, go }) {
 
       <section className="pc-card buddy-card spaced-card">
         <h2>Weekly progress</h2>
-        <p>{FRIEND} · Goal met 3 of 3 days so far.</p>
-        <p>You · Goal met 3 of 3 days so far. {share ? `Visible to ${FRIEND}.` : `Not shared with ${FRIEND}.`}</p>
+        <p>{FRIEND} · Goal met 3 of 3 days so far</p>
+        <p>You · Goal met 3 of 3 days so far · {share ? `Visible to ${FRIEND}` : `Not shared with ${FRIEND}`}</p>
       </section>
 
       <button className="check-row" role="checkbox" aria-checked={share}
@@ -70,7 +70,7 @@ export default function BuddyHome({ buddy, update, go }) {
         <h4>Do something together</h4><span className="chev">›</span>
       </button>
 
-      <p className="hint">Shared: goal outcomes and streaks. App activity and usage times stay private.</p>
+      <p className="hint">Share goal outcomes and streaks while keeping your app activity and usage times private</p>
 
       {sheet === "send" && (
         <Sheet title={`Encourage ${FRIEND}`} onClose={() => setSheet(null)}

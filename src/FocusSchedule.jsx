@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import AppPicker from "./AppPicker";
-import { BackLink } from "./AttentionMap";
+import BackLink from "./BackLink";
 import "./Details.css";
 import "./Settings.css";
 
@@ -27,9 +27,9 @@ export default function FocusSchedule({ initialApp = "Instagram", schedules, onS
 
   return (
     <>
-      <BackLink label="Back" onClick={onBack} />
+      <BackLink label="Daily goals" onClick={onBack} />
       <h1 className="goal-title">Set a focus schedule</h1>
-      <p className="hint">Get a reminder when you open this app during your focus hours.</p>
+      <p className="hint">Get a reminder when you open this app during your focus hours</p>
 
       <form onSubmit={(event) => {
         event.preventDefault();
@@ -58,8 +58,8 @@ export default function FocusSchedule({ initialApp = "Instagram", schedules, onS
             </label>
           ))}
         </div>
-        {!valid && <p className="warn">Choose different start and end times.</p>}
-        {valid && hours.end < hours.start && <p className="hint">Ends the next day.</p>}
+        {!valid && <p className="warn">Choose different start and end times</p>}
+        {valid && hours.end < hours.start && <p className="hint">Ends the next day</p>}
 
         <button className="cta-save" disabled={!valid}>Save schedule</button>
         {feedback && <p className="wd-note" role="status">{feedback}</p>}
@@ -68,7 +68,7 @@ export default function FocusSchedule({ initialApp = "Instagram", schedules, onS
       {schedules[app] && (
         <button className="link-center" onClick={() => {
           onRemove(app);
-          setFeedback(`Schedule removed for ${app}.`);
+          setFeedback(`Schedule removed for ${app}`);
         }}>Remove schedule</button>
       )}
 

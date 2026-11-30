@@ -4,27 +4,27 @@ import "./Buddy.css";
 
 const FRIEND = "Maya"; // demo contact
 
-export default function BuddySystem({ buddy, update, go }) {
-  const { invited, share } = buddy;
+export default function BuddySystem({ buddy, update, onBack, backLabel }) {
+  const { status, share } = buddy;
 
   return (
     <>
-      <Header onBack={() => go("home")} />
+      <Header backLabel={backLabel} onBack={onBack} />
       <h1>Buddy System</h1>
-      <p className="wd-intro">Work towards your goals with one friend.</p>
+      <p className="wd-intro">Work towards your goals with one friend</p>
 
       <section className="pc-card buddy-card">
         <h2>Bring a friend along</h2>
-        <p>Encourage each other and optionally share days you met your goal. Sharing starts off.</p>
+        <p>Encourage each other and decide whether to share the days you met your goal, with sharing off by default</p>
       </section>
 
       <h3 className="sec-label">Invite a buddy</h3>
-      <p className="sec-help">Choose a friend and review what they can see.</p>
+      <p className="sec-help">Review what Maya can see before sending the demo invite</p>
 
-      <button className="contact" onClick={() => go("buddyhome")}>
+      <div className="contact">
         <b>{FRIEND}</b>
-        <span>Demo contact <i aria-hidden="true">›</i></span>
-      </button>
+        <span>Demo contact</span>
+      </div>
 
       <button className="check-row" role="checkbox" aria-checked={share}
               onClick={() => update({ share: !share })}>
@@ -38,16 +38,21 @@ export default function BuddySystem({ buddy, update, go }) {
           )}
         </span>
       </button>
-      <p className="hint">You can change this later. Your app-level activity stays private.</p>
+      <p className="hint">You can change sharing later while keeping your app activity private</p>
 
-      {invited ? (
-        <div className="sent" role="status">
-          <b>Invite sent to {FRIEND}</b>
-          <p>Waiting for {FRIEND} to accept. {share ? `${FRIEND} will see the days you met your goal.` : "Sharing is off."}</p>
-          <button className="cancel" onClick={() => update({ invited: false })}>Cancel invite</button>
-        </div>
+      {status === "pending" ? (
+        <>
+          <div className="sent">
+            <b role="status">Invite sent to {FRIEND}</b>
+            <p>Waiting for {FRIEND} to accept · {share ? `${FRIEND} will see the days you met your goal` : "Sharing is off"}</p>
+            <button className="cancel" onClick={() => update({ status: "idle" })}>Cancel invite</button>
+          </div>
+          <button className="dashed" onClick={() => update({ status: "connected" })}>
+            Simulate {FRIEND} accepting (tester)
+          </button>
+        </>
       ) : (
-        <button className="dashed" onClick={() => update({ invited: true })}>
+        <button className="dashed" onClick={() => update({ status: "pending" })}>
           <span>Send demo invite (tester)</span>
           <span aria-hidden="true">›</span>
         </button>

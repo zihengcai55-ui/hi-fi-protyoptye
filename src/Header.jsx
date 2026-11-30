@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import BackLink from "./BackLink";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -16,18 +17,11 @@ function useClock() {
   };
 }
 
-export default function Header({ onBack, action }) {
+export default function Header({ onBack, backLabel = "Home", action }) {
   const { time, date } = useClock();
   return (
     <div className="status">
-      {action ?? (
-        <button className="back" aria-label="Back" onClick={onBack}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
-        </button>
-      )}
+      {action ?? (onBack && <BackLink label={backLabel} onClick={onBack} />)}
       <div className="clock">
         <b>{time}</b>
         <span>{date}</span>

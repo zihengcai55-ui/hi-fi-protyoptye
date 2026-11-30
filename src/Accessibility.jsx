@@ -23,7 +23,7 @@ export default function Accessibility({ preferences, onChange, onBack }) {
       <h1>Accessibility</h1>
       <section className="pc-card access-reading">
         <h2>Reading assistance</h2>
-        <p>Read the current screen aloud and make keyboard focus easier to see.</p>
+        <p>Read the current screen aloud and make keyboard focus easier to see</p>
         <label className="work-toggle">
           <span>Enable reading assistance</span>
           <input type="checkbox" role="switch" checked={preferences.readingAssistance}
@@ -87,7 +87,7 @@ export function ReadAloud({ contentRef }) {
   return (
     <div className="access-speech">
       <button onClick={speak}>{status === "reading" ? "Stop reading" : "Read aloud"}</button>
-      {status === "unavailable" && <p role="status">Read aloud is unavailable in this browser.</p>}
+      {status === "unavailable" && <p role="status">Read aloud is unavailable in this browser</p>}
     </div>
   );
 }

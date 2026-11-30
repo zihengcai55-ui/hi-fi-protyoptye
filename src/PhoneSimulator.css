@@ -9,10 +9,6 @@
 .simulator-app-note{color:var(--muted)}
 .simulator-app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px}
 .simulator-app-grid button{display:grid;justify-items:center;align-content:start;gap:5px;min-width:0;padding:3px 0;text-align:center;font-size:0.6875rem;overflow-wrap:anywhere}
-.simulator-icon{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:#d5e0ff;color:#202c4d;font-size:1.3125rem;font-weight:750}
-.simulator-icon[data-color="1"]{background:#efd9ec;color:#452d54}
-.simulator-icon[data-color="2"]{background:#d8eadf;color:#234638}
-.simulator-icon[data-color="3"]{background:#f2e0c3;color:#4b3729}
 .simulator-icon-check{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:1.1875rem;height:1.1875rem;border:2px solid #26304b;border-radius:50%;background:#b6e5d2;color:#15382b;font-size:0.6875rem;font-weight:800}
 .simulator-app-flag{color:var(--green-ink);font-size:0.5625rem;line-height:1.1}
 .simulator-reopen{margin:0 0 14px}

@@ -1,74 +1,128 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
+import AppIcon from "./AppIcon";
 import AppPicker from "./AppPicker";
-import { BackLink } from "./AttentionMap";
+import BackLink from "./BackLink";
 import { DurationSheet } from "./TimeSheet";
 import "./Settings.css";
 import "./Details.css";
 
 const SUGGESTED = 30;
 
-function limitLabel(m) {
-  if (m < 60) return `${m} minutes`;
-  if (m === 60) return "1 hour";
-  if (m % 60 === 0) return `${m / 60} hours`;
-  return `${Math.floor(m / 60)} hour ${m % 60} minutes`;
+function limitLabel(minutes) {
+  if (minutes < 60) return `${minutes} minutes`;
+  const hours = Math.floor(minutes / 60);
+  const remaining = minutes % 60;
+  const hoursLabel = `${hours} ${hours === 1 ? "hour" : "hours"}`;
+  return remaining ? `${hoursLabel} ${remaining} minutes` : hoursLabel;
 }
 
-function SelectField({ id, value, onClick, buttonRef, expanded }) {
+function Chevron() {
   return (
-    <button className="select" ref={buttonRef} aria-labelledby={`${id} ${id}-value`}
-            aria-haspopup="dialog" aria-expanded={expanded} onClick={onClick}>
-      <span id={`${id}-value`}>{value}</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" />
-      </svg>
-    </button>
+    <svg className="goal-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
   );
 }
 
-export default function DailyGoal({ goals, onSave, go, back = "details", initialApp = "Instagram", initialLimit, onSchedule }) {
-  const [app, setApp] = useState(initialApp);
-  const [limit, setLimit] = useState(initialLimit ?? goals[initialApp] ?? SUGGESTED);
-  const [open, setOpen] = useState(null); // "app" | "limit" | null
-  const [saved, setSaved] = useState(false);
-  const appButton = useRef(null);
+export default function DailyGoal({ goals, onSave, onRemove, go, back = "details", backLabel = "Attention Map", initialDraft, initialExpandedApp, onSchedule }) {
+  const [draft, setDraft] = useState(() => {
+    if (initialDraft) return initialDraft;
+    return { apps: Object.keys(goals), limits: goals };
+  });
+  const [open, setOpen] = useState(null);
+  const [expandedApp, setExpandedApp] = useState(initialExpandedApp);
+  const [feedback, setFeedback] = useState("");
+  const { apps, limits } = draft;
+  const limitFor = (app) => limits[app] ?? SUGGESTED;
+  const valid = apps.length > 0 && apps.every((app) => limitFor(app) >= 5);
 
-  function closeApps() {
-    setOpen(null);
-    appButton.current?.focus();
+  function toggleApp(app) {
+    if (app === expandedApp) setExpandedApp(null);
+    setDraft((current) => ({
+      ...current,
+      apps: current.apps.includes(app)
+        ? current.apps.filter((name) => name !== app)
+        : [...current.apps, app],
+    }));
+    setFeedback("");
   }
 
-  function chooseApp(a) {
-    setApp(a);
-    setLimit(goals[a] ?? SUGGESTED); // show that app's saved goal, if it has one
-    setSaved(false);
+  function changeLimit(app, minutes) {
+    setDraft((current) => ({ ...current, limits: { ...current.limits, [app]: minutes } }));
+    setFeedback("");
+  }
+
+  function save() {
+    onSave(Object.fromEntries(apps.map((app) => [app, limitFor(app)])));
+    setFeedback(apps.length === 1 ? `Goal saved for ${apps[0]}` : `Goals saved for ${apps.length} apps`);
+  }
+
+  function remove(app) {
+    onRemove(app);
+    setDraft((current) => ({
+      apps: current.apps.filter((name) => name !== app),
+      limits: Object.fromEntries(Object.entries(current.limits).filter(([name]) => name !== app)),
+    }));
+    setExpandedApp(null);
+    setFeedback(`Goal removed for ${app}`);
   }
 
   return (
     <>
-      <BackLink label="Back" onClick={() => go(back)} />
-      <h1 className="goal-title">Set a daily goal</h1>
+      <BackLink label={backLabel} onClick={() => go(back)} />
+      <h1 className="goal-title">Set daily goals</h1>
+      <p className="hint">Choose apps and set a daily limit for each</p>
 
-      <span className="fld-label" id="goal-app">App</span>
-      <SelectField id="goal-app" value={app} buttonRef={appButton} expanded={open === "app"}
-                   onClick={() => setOpen("app")} />
+      <button className="select goal-picker" aria-haspopup="dialog" aria-expanded={open === "apps"}
+              onClick={() => setOpen("apps")}>
+        <strong>Choose apps</strong>
+        <span className="goal-summary">{apps.length} selected</span>
+        <Chevron />
+      </button>
 
-      <span className="fld-label" id="goal-limit">Daily limit</span>
-      <SelectField id="goal-limit" value={limitLabel(limit)} onClick={() => setOpen("limit")} />
-      <p className="hint">{limit === 0 ? "Choose at least 5 minutes." : limit === SUGGESTED ? "Suggested starting point" : `Suggested starting point: ${limitLabel(SUGGESTED)}`}</p>
-
-      <button className="cta-save" disabled={limit === 0} onClick={() => { onSave(app, limit); setSaved(true); }}>Save goal</button>
-      {saved && <p className="wd-note" role="status">Goal saved: {app}, {limitLabel(limit)} a day.</p>}
-
-      <button className="link-center" onClick={() => onSchedule(app, limit)}>Set a focus schedule →</button>
-
-      {open === "app" && (
-        <AppPicker selected={[app]} onPick={chooseApp} onClose={closeApps} />
+      {apps.length > 0 && (
+        <ul className="goal-app-list" aria-label="Daily goals by app">
+          {apps.map((app) => {
+            const expanded = expandedApp === app;
+            const minutes = limitFor(app);
+            const actionsId = `goal-actions-${app}`;
+            return (
+              <li key={app}>
+                <button className="goal-app-row" aria-expanded={expanded} aria-controls={actionsId}
+                        onClick={() => setExpandedApp(expanded ? null : app)}>
+                  <AppIcon app={app} />
+                  <strong>{app}</strong>
+                  <span className="goal-summary">{minutes >= 5 ? `${minutes} min/day` : "Set limit"}</span>
+                  <Chevron />
+                </button>
+                <div id={actionsId} className="goal-actions" hidden={!expanded}>
+                  <button aria-label={`Edit daily limit for ${app}, ${limitLabel(minutes)}`}
+                          aria-haspopup="dialog" onClick={() => setOpen(app)}>Edit daily limit</button>
+                  <button aria-label={`Set a focus schedule for ${app}`}
+                          onClick={() => onSchedule(app, draft)}>Set focus schedule →</button>
+                  {goals[app] !== undefined && (
+                    <button aria-label={`Remove goal for ${app}`} onClick={() => remove(app)}>Remove goal</button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
-      {open === "limit" && (
-        <DurationSheet title="Daily limit" value={limit} onClose={() => setOpen(null)}
-                       onChange={(m) => { setLimit(m); setSaved(false); }} />
+
+      <button className="cta-save goal-save" disabled={!valid} onClick={save}>
+        {apps.length === 1 ? "Save goal" : "Save goals"}
+      </button>
+      {feedback && <p className="wd-note" role="status">{feedback}</p>}
+
+      {open === "apps" && (
+        <AppPicker multiple selected={apps} introText="Choose apps to edit, or use Remove goal on a saved app’s row to delete its goal"
+                   onPick={toggleApp} onClose={() => setOpen(null)} />
+      )}
+      {open && open !== "apps" && (
+        <DurationSheet title={`Daily limit for ${open}`} value={limitFor(open)} onClose={() => setOpen(null)}
+                       onChange={(minutes) => changeLimit(open, minutes)} />
       )}
     </>
   );

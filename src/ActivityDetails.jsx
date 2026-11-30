@@ -1,4 +1,4 @@
-import { BackLink } from "./AttentionMap";
+import BackLink from "./BackLink";
 import { BLOCKS, DAY_NAMES, MONTHS, fmt, blockStart, dayDate, sessions, minutes, isFuture } from "./patternData";
 import "./Pattern.css";
 
@@ -18,7 +18,7 @@ export default function ActivityDetails({ sel, go }) {
 
   return (
     <>
-      <BackLink label="Weekly activity" onClick={() => go("pattern")} />
+      <BackLink label="Weekly app activity" onClick={() => go("pattern")} />
       <h1 className="act-title">Activity details</h1>
       <p className="act-date">{DAY_NAMES[day]} {date.getDate()} {MONTHS[date.getMonth()]} · {range}</p>
 
@@ -31,7 +31,7 @@ export default function ActivityDetails({ sel, go }) {
           <span className="act-min">{s.end - s.start} min</span>
         </div>
       ))}
-      {list.length === 0 && <p className="act-sub">No activity recorded.</p>}
+      {list.length === 0 && <p className="act-sub">No activity recorded</p>}
 
       <p className="src-foot">
         <b>Source: phone screen-time / app usage</b>

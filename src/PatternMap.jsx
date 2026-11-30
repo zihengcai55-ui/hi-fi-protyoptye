@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from "react";
-import { BackLink } from "./AttentionMap";
+import BackLink from "./BackLink";
 import { BLOCKS, DAY_SHORT, DAY_NAMES, MONTHS, fmt, blockStart, dayDate, sessions, minutes, level, isFuture } from "./patternData";
 import "./Settings.css";
 import "./Details.css";
@@ -8,8 +8,9 @@ import "./Pattern.css";
 const LEGEND = [["0 min", 0], ["1–14", 1], ["15–29", 2], ["30+", 3]];
 const AXIS = ["8am", "10am", "12pm", "2pm", "4pm", "6pm", "8pm", "10pm"]; // when each 2-hour block starts
 
-export default function PatternMap({ week, setWeek, selected, activeGoal, selectedNight, open, go }) {
+export default function PatternMap({ week, setWeek, selected, goals, selectedNight, open, go }) {
   const today = new Date().toDateString();
+  const goalEntries = Object.entries(goals);
 
   // grid[day][block] = { future, list, min }
   const grid = useMemo(
@@ -41,7 +42,7 @@ export default function PatternMap({ week, setWeek, selected, activeGoal, select
     <>
       <BackLink label="Attention Map" onClick={() => go("details")} />
       <h1 className="pm-title">Weekly app activity</h1>
-      <p className="pm-sub">Tap a day or time block to see which apps you used.</p>
+      <p className="pm-sub">Tap a day or time block to see which apps you used</p>
 
       <div className="weeknav">
         <button aria-label="Previous week" disabled={week <= -3} onClick={() => setWeek(week - 1)}>‹</button>
@@ -81,7 +82,7 @@ export default function PatternMap({ week, setWeek, selected, activeGoal, select
         <span />
         {AXIS.map((t) => <span key={t} className="ax">{t}</span>)}
       </div>
-      <p className="axis-note">Each colour shows minutes of app use in a 2-hour block.</p>
+      <p className="axis-note">Each colour shows minutes of app use in a 2-hour block</p>
 
       <div className="legend" aria-label="Minutes of app use per 2-hour block">
         {LEGEND.map(([label, lv]) => (
@@ -91,16 +92,18 @@ export default function PatternMap({ week, setWeek, selected, activeGoal, select
 
       <button className="pc-row" onClick={() => go("goal")}>
         <div>
-          <h4>{activeGoal ? "Your Focus Goal" : "Set a Focus Goal"}</h4>
-          <p>{activeGoal ? `${activeGoal.app} · ${activeGoal.minutes} min/day` : "Choose an app and a time goal"}</p>
+          <h4>{goalEntries.length ? "Your Daily Goals" : "Set Daily Goals"}</h4>
+          <p>{goalEntries.length === 1 ? `${goalEntries[0][0]} · ${goalEntries[0][1]} min/day`
+            : goalEntries.length > 1 ? `${goalEntries.length} apps with daily goals`
+            : "Choose apps and set daily limits"}</p>
         </div>
         <span className="chev">›</span>
       </button>
 
       <p className="insight">
         {best
-          ? `${week === 0 ? "This week" : `Week of ${first.getDate()} ${MONTHS[first.getMonth()]}`}: busiest ${DAY_SHORT[best.day]} ${fmt(blockStart(best.b))}–${fmt(blockStart(best.b) + 120)} (${best.min} min, mostly ${best.app}).`
-          : "No activity recorded for this week yet."}
+          ? `${week === 0 ? "This week" : `Week of ${first.getDate()} ${MONTHS[first.getMonth()]}`}: busiest ${DAY_SHORT[best.day]} ${fmt(blockStart(best.b))}–${fmt(blockStart(best.b) + 120)} (${best.min} min, mostly ${best.app})`
+          : "No activity recorded for this week yet"}
       </p>
       <p className="src">Source: phone app usage · Simulated data</p>
     </>

@@ -4,7 +4,7 @@ import { DEMO_INSTALLED_APPS } from "./constants";
 import "./Settings.css";
 
 export default function AppPicker({
-  selected, multiple = false, onPick, onClose, title, introText, actionLabel, onApply,
+  selected, multiple = false, onPick, onClose, title, introText, actionLabel, onApply, cancelLabel, secondaryAction,
 }) {
   const [query, setQuery] = useState("");
   const intro = useRef(null);
@@ -22,9 +22,10 @@ export default function AppPicker({
 
   return (
     <Sheet title={title ?? (multiple ? "Choose apps" : "Choose an app")} onClose={onClose}
-           actionLabel={actionLabel} onAction={onApply} actionDisabled={selected.length === 0}>
+           actionLabel={actionLabel} onAction={onApply} actionDisabled={selected.length === 0}
+           cancelLabel={cancelLabel} secondaryAction={secondaryAction}>
       <p ref={intro} tabIndex={-1} className="app-picker-note">
-        {introText ?? (multiple ? "Selections apply immediately to the phone simulator." : "Apps on the simulated phone")}
+        {introText ?? (multiple ? "Selections apply immediately to the phone simulator" : "Apps on the simulated phone")}
       </p>
       <input className="app-picker-search" type="search" aria-label="Search apps"
              placeholder="Search apps" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -42,7 +43,7 @@ export default function AppPicker({
             {selected.includes(app) && <span aria-hidden="true">✓</span>}
           </button>
         ))}
-        {matches.length === 0 && <p className="app-picker-note" role="status">No apps match your search.</p>}
+        {matches.length === 0 && <p className="app-picker-note" role="status">No apps match your search</p>}
       </div>
     </Sheet>
   );

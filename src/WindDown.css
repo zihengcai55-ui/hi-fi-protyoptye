@@ -25,6 +25,9 @@
 .sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;animation:wd-fade .15s}
 .sheet{width:100%;max-height:100%;overflow:auto;background:var(--screen);border-radius:22px 22px 0 0;padding:20px 22px 28px;animation:wd-rise .22s ease-out}
 .sheet h2{margin:0;font-size:1.125rem;font-weight:700}
+.sheet-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheet-header-cancel{min-height:44px;padding:0 4px;color:var(--blue-ink);font-size:.875rem;font-weight:650}
+.sheet-header-cancel:hover{text-decoration:underline}
 
 .wheels{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:220px;margin:12px 0 18px}
 .band{position:absolute;left:0;right:0;top:88px;height:44px;border-radius:10px;background:var(--blue-bg);pointer-events:none}

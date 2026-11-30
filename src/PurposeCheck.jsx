@@ -32,7 +32,7 @@ export default function PurposeCheck({ settings, update, go }) {
 
       <section className="pc-card">
         <h2>Check before opening</h2>
-        <p>{on ? "You’ll be asked why before opening the apps you choose." : "Apps open as normal."}</p>
+        <p>{on ? "You’ll be asked why before opening the apps you choose" : "Apps open as normal"}</p>
       </section>
 
       <div className="seg" role="radiogroup" aria-label="Check before opening">
@@ -55,13 +55,13 @@ export default function PurposeCheck({ settings, update, go }) {
         </button>
 
         <button className="pc-row" disabled={!on} aria-haspopup="dialog" onClick={() => setLevelOpen(true)}>
-          <div><h4>Intervention level</h4><p>Currently {current.name}.</p></div>
+          <div><h4>Intervention level</h4><p>Currently {current.name}</p></div>
           <span className="chev">›</span>
         </button>
 
         {on && level === "firm" && (
           <MinutesField label="Cooldown duration (minutes)" minutes={settings.cooldownMinutes}
-                        help="The simulator uses a shorter wait."
+                        help="The simulator uses a shorter wait"
                         onSave={(cooldownMinutes) => update({ cooldownMinutes })} />
         )}
       </div>

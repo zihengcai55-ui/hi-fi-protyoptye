@@ -70,8 +70,31 @@ function HomeIcon({ name }) {
   );
 }
 
-function Home({ go, nights, selectedNight, setSelectedNight, purposeApps, saveQuickSetup }) {
+const SCREEN_LABELS = {
+  home: "Home",
+  purpose: "Purpose Check",
+  workmode: "Work Mode",
+  details: "Attention Map",
+  goal: "Daily goals",
+  schedule: "Focus schedule",
+  buddy: "Buddy System",
+  pattern: "Weekly app activity",
+  activity: "Activity details",
+  winddown: "Wind Down",
+  accessibility: "Accessibility",
+};
+
+function Home({ go, nights, selectedNight, setSelectedNight, settings, updatePurpose }) {
   const [draftApps, setDraftApps] = useState(null);
+  const [quickSetupFeedback, setQuickSetupFeedback] = useState("");
+
+  useEffect(() => {
+    if (!quickSetupFeedback) return;
+    const timer = window.setTimeout(() => setQuickSetupFeedback(""), 3000);
+    return () => window.clearTimeout(timer);
+  }, [quickSetupFeedback]);
+  const editingPurpose = settings.on && settings.apps.length > 0;
+  const levelName = LEVELS.find((level) => level.id === settings.level).name;
   const quickSetupButton = useRef(null);
   const night = nights[selectedNight];
   const nightLabel = selectedNight === nights.length - 1 ? "Last night" : `${night.day} night`;
@@ -101,18 +124,30 @@ function Home({ go, nights, selectedNight, setSelectedNight, purposeApps, saveQu
         <button className="purpose-primary" onClick={() => go("purpose")}>
           <span>
             <strong className="home-icon-label"><HomeIcon name="purpose-check" />Purpose Check</strong>
-            <small>Pause before opening apps.</small>
+            <small>Pause before opening apps</small>
           </span>
         </button>
-        <button className="purpose-quick" ref={quickSetupButton} aria-haspopup="dialog"
-                aria-expanded={draftApps !== null} onClick={() => setDraftApps(purposeApps)}>
-          Quick setup
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
+        <div className="purpose-actions">
+          <button className="purpose-quick" ref={quickSetupButton} aria-haspopup="dialog"
+                  aria-expanded={draftApps !== null} onClick={() => {
+                    setQuickSetupFeedback("");
+                    setDraftApps(settings.apps);
+                  }}>
+            Quick setup
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <span className="purpose-state" data-on={settings.on}>
+            {settings.on ? `On · ${settings.apps.length} ${settings.apps.length === 1 ? "app" : "apps"}` : "Off"}
+          </span>
+        </div>
       </section>
+
+      <p className="quick-setup-toast" data-tone={settings.on ? "success" : "neutral"} role="status">
+        {quickSetupFeedback}
+      </p>
 
       <section className="map home-card">
         <h3 className="home-icon-label"><HomeIcon name="attention-map" />Attention Map</h3>
@@ -127,22 +162,33 @@ function Home({ go, nights, selectedNight, setSelectedNight, purposeApps, saveQu
       <button className="row purple home-card" onClick={() => go("winddown")}>
         <div>
           <h4 className="home-icon-label"><HomeIcon name="wind-down" />Wind Down</h4>
-          <p>A reminder to get ready for bed.</p>
+          <p>A reminder to get ready for bed</p>
         </div>
         <span className="chev">›</span>
       </button>
       <button className="row green home-card" onClick={() => go("buddy")}>
         <div>
           <h4 className="home-icon-label"><HomeIcon name="buddy-system" />Buddy System</h4>
-          <p>Share progress with a friend.</p>
+          <p>Share progress with a friend</p>
         </div>
         <span className="chev">›</span>
       </button>
 
       {draftApps && (
-        <AppPicker title="Quick setup" introText="Choose apps to enable Purpose Check at the default Standard level."
+        <AppPicker title="Quick setup" introText={`Choose apps for Purpose Check at the ${levelName} level`}
                    multiple selected={draftApps} onPick={toggleDraftApp} onClose={closeQuickSetup}
-                   actionLabel="Enable Purpose Check" onApply={() => saveQuickSetup(draftApps)} />
+                   cancelLabel="Cancel" actionLabel={editingPurpose ? "Save apps" : "Enable Purpose Check"}
+                   onApply={() => {
+                     updatePurpose({ apps: draftApps, on: true });
+                     setQuickSetupFeedback(editingPurpose ? "Purpose Check apps saved" : "Purpose Check enabled");
+                   }}
+                   secondaryAction={editingPurpose ? {
+                     label: "Turn off Purpose Check",
+                     onAction: () => {
+                       updatePurpose({ on: false });
+                       setQuickSetupFeedback("Purpose Check turned off");
+                     },
+                   } : undefined} />
       )}
     </>
   );
@@ -162,6 +208,7 @@ const PURPOSE_SETTINGS_KEY = "screen-wellbeing:purpose-check";
 const validClock = (value) => typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 
 const FOCUS_SCHEDULES_KEY = "screen-wellbeing:focus-schedules";
+const DAILY_GOALS_KEY = "screen-wellbeing:daily-goals";
 const WIND_DOWN_KEY = "screen-wellbeing:wind-down";
 const DEFAULT_WIND_DOWN = "23:20";
 
@@ -175,6 +222,18 @@ function loadWindDown() {
     // Use the default if storage cannot be read.
   }
   return DEFAULT_WIND_DOWN;
+}
+
+function loadDailyGoals() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DAILY_GOALS_KEY));
+    return Object.fromEntries(Object.entries(saved ?? {}).filter(([app, minutes]) =>
+      DEMO_INSTALLED_APPS.includes(app) && Number.isInteger(minutes)
+      && minutes >= 5 && minutes <= 775 && minutes % 5 === 0
+    ));
+  } catch {
+    return {};
+  }
 }
 
 function loadFocusSchedules() {
@@ -242,21 +301,21 @@ export default function App() {
   const [screen, setScreen] = useState("home");
   const [accessibility, setAccessibility] = useState(loadAccessibility);
   const screenContent = useRef(null);
-  const previousScreen = useRef(screen);
+  const previousPage = useRef(screen);
   const [reminder, setReminder] = useState(loadWindDown);
   const [settings, setSettings] = useState(loadSettings);
-  const [goals, setGoals] = useState({}); // daily limit in minutes, per app
-  const [goalApp, setGoalApp] = useState(null);
+  const [goals, setGoals] = useState(loadDailyGoals);
   const [goalDraft, setGoalDraft] = useState(null);
   const [focusSchedules, setFocusSchedules] = useState(loadFocusSchedules);
-  const [togetherFrom, setTogetherFrom] = useState("buddyhome");
+  const [togetherFrom, setTogetherFrom] = useState("buddy");
+  const [buddyFrom, setBuddyFrom] = useState("home");
   const [nights] = useState(recentNights);
   const [selectedNight, setSelectedNight] = useState(nights.length - 1);
   const night = nights[selectedNight];
   const [week, setWeek] = useState(0);          // Weekly Pattern: 0 = this week
   const [activity, setActivity] = useState(null); // the cell or day that was tapped
   const [goalFrom, setGoalFrom] = useState("details"); // where the goal screen's Back button returns to
-  const [buddy, setBuddy] = useState({ invited: false, share: false, left: 1, plan: null }); // sharing starts off
+  const [buddy, setBuddy] = useState({ status: "idle", share: false, left: 1, plan: null }); // sharing starts off
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -266,16 +325,18 @@ export default function App() {
     saveAccessibility(accessibility);
   }, [accessibility]);
 
+  const page = screen === "buddy" && buddy.status === "connected" ? "buddy-connected" : screen;
   useLayoutEffect(() => {
-    const navigated = previousScreen.current !== screen;
-    previousScreen.current = screen;
-    if (!navigated || !accessibility.readingAssistance) return;
+    if (previousPage.current === page) return;
+    previousPage.current = page;
+    window.scrollTo(0, 0);
+    if (!accessibility.readingAssistance) return;
     const heading = screenContent.current?.querySelector("h1");
     if (heading) {
       heading.tabIndex = -1;
-      heading.focus();
+      heading.focus({ preventScroll: true });
     }
-  }, [screen, accessibility.readingAssistance]);
+  }, [page, accessibility.readingAssistance]);
 
   const { on, apps, level, cooldownMinutes, work } = settings;
   useEffect(() => {
@@ -293,6 +354,14 @@ export default function App() {
       // Schedules are still available in the current session.
     }
   }, [focusSchedules]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DAILY_GOALS_KEY, JSON.stringify(goals));
+    } catch {
+      // Goals are still available in the current session.
+    }
+  }, [goals]);
 
   function updateWindDown(time) {
     setReminder(time);
@@ -319,11 +388,12 @@ export default function App() {
 
   const updateBuddy = (patch) => setBuddy((b) => ({ ...b, ...patch }));
 
-  const activeGoal = goalApp ? { app: goalApp, minutes: goals[goalApp] } : null;
+  function saveGoals(limits) {
+    setGoals((previous) => ({ ...previous, ...limits }));
+  }
 
-  function saveGoal(app, minutes) {
-    setGoals((previous) => ({ ...previous, [app]: minutes }));
-    setGoalApp(app);
+  function removeGoal(app) {
+    setGoals((previous) => Object.fromEntries(Object.entries(previous).filter(([name]) => name !== app)));
   }
 
   // Move to another screen (remembers where the goal screen was opened from)
@@ -333,7 +403,8 @@ export default function App() {
       setGoalDraft(null);
     }
     if (to === "pattern" && screen === "details") setWeek(night.date < dayDate(0, 0) ? -1 : 0);
-    if (to === "together") setTogetherFrom(screen);
+    if (to === "together" && screen !== "together") setTogetherFrom(screen);
+    if (to === "buddy" && screen !== "buddy") setBuddyFrom(screen);
     setScreen(to);
   };
 
@@ -348,28 +419,32 @@ export default function App() {
                         updateWork={updateWork} updateSchedule={updateWorkSchedule} go={go} />;
   else if (screen === "details") content = <AttentionMap night={night} go={go} />;
   else if (screen === "goal")
-    content = <DailyGoal back={goalFrom} goals={goals} initialApp={goalDraft?.app ?? goalApp ?? undefined}
-                         initialLimit={goalDraft?.limit} onSave={saveGoal} go={go}
-                         onSchedule={(app, limit) => { setGoalDraft({ app, limit }); go("schedule"); }} />;
+    content = <DailyGoal back={goalFrom} backLabel={SCREEN_LABELS[goalFrom]} goals={goals} initialDraft={goalDraft?.draft}
+                         initialExpandedApp={goalDraft?.app} onSave={saveGoals} onRemove={removeGoal} go={go}
+                         onSchedule={(app, draft) => { setGoalDraft({ app, draft }); go("schedule"); }} />;
   else if (screen === "schedule")
     content = <FocusSchedule initialApp={goalDraft?.app} schedules={focusSchedules} onBack={() => go("goal")}
                              onSave={(app, hours) => setFocusSchedules((previous) => ({ ...previous, [app]: hours }))}
                              onRemove={(app) => setFocusSchedules((previous) =>
                                Object.fromEntries(Object.entries(previous).filter(([name]) => name !== app))
                              )} />;
-  else if (screen === "buddyhome") content = <BuddyHome buddy={buddy} update={updateBuddy} go={go} />;
-  else if (screen === "together") content = <Together buddy={buddy} update={updateBuddy} go={go} back={togetherFrom} />;
-  else if (screen === "buddy")
-    content = <BuddySystem buddy={buddy} update={updateBuddy} go={go} />;
+  else if (screen === "together")
+    content = <Together buddy={buddy} update={updateBuddy} onBack={() => setScreen(togetherFrom)}
+                        backLabel={SCREEN_LABELS[togetherFrom]} />;
+  else if (screen === "buddy") {
+    const BuddyPage = buddy.status === "connected" ? BuddyHome : BuddySystem;
+    content = <BuddyPage buddy={buddy} update={updateBuddy} go={go}
+                         onBack={() => setScreen(buddyFrom)} backLabel={SCREEN_LABELS[buddyFrom]} />;
+  }
   else if (screen === "pattern")
-    content = <PatternMap week={week} setWeek={setWeek} selected={activity} activeGoal={activeGoal} selectedNight={night.date} go={go}
+    content = <PatternMap week={week} setWeek={setWeek} selected={activity} goals={goals} selectedNight={night.date} go={go}
                           open={(sel) => { setActivity(sel); setScreen("activity"); }} />;
   else if (screen === "activity" && activity) content = <ActivityDetails sel={activity} go={go} />;
   else if (screen === "winddown")
     content = <WindDown reminder={reminder} defaultTime={DEFAULT_WIND_DOWN} onSave={updateWindDown}
                         onCancel={() => updateWindDown(null)} onBack={() => setScreen("home")} />;
   else content = <Home go={go} nights={nights} selectedNight={selectedNight} setSelectedNight={setSelectedNight}
-                       purposeApps={apps} saveQuickSetup={(selected) => update({ apps: selected, on: true, level: "standard" })} />;
+                       settings={settings} updatePurpose={update} />;
 
   return (
     <div className="prototype-layout">
@@ -379,7 +454,8 @@ export default function App() {
       </main>
       <PhoneSimulator settings={settings} goals={goals} schedules={focusSchedules}
                       showClock={screen === "workmode" || screen === "schedule"}
-                      openBuddy={() => go("together")} />
+                      showWindDownPreview={screen === "winddown"} windDownReminder={reminder}
+                      openBuddy={() => go(buddy.status === "connected" ? "together" : "buddy")} />
     </div>
   );
 }

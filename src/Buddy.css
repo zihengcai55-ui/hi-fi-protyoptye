@@ -32,6 +32,11 @@
 .check-row + .cta{margin-top:16px}
 .cta:disabled{opacity:.5;cursor:not-allowed}
 .pc-row.plan h4{margin:0;font-size:1.125rem}
+.custom-activity-fields{display:grid;gap:12px;margin-top:14px;text-align:left}
+.custom-activity-fields label{display:grid;gap:6px;font-size:.9375rem;font-weight:650}
+.custom-activity-fields input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:inherit}
+.custom-activity-fields .warn{margin:0}
+.activity-sent p{overflow-wrap:anywhere}
 .notice small{display:block;margin-bottom:4px;font-size:0.875rem;color:var(--muted)}
 .sheet-cancel{display:block;width:100%;margin-top:6px;padding:10px;text-align:center;font-size:1rem;font-weight:600;color:var(--muted)}
 .contact span i{margin-left:8px;font-style:normal;font-size:1.25rem;font-weight:700;color:var(--ink)}

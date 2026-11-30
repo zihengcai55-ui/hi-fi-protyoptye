@@ -19,7 +19,7 @@ export default function WindDown({ reminder, defaultTime, onSave, onCancel, onBa
     <>
       <Header onBack={onBack} />
       <h1>Wind Down</h1>
-      <p className="wd-intro">Choose when to get a reminder to start getting ready for bed.</p>
+      <p className="wd-intro">Choose when to get a reminder to start getting ready for bed</p>
 
       <span className="wd-label" id="wd-label">Remind me at</span>
       <button className="wd-field" aria-labelledby="wd-label wd-time" aria-haspopup="dialog" onClick={() => setOpen(true)}>
@@ -33,8 +33,8 @@ export default function WindDown({ reminder, defaultTime, onSave, onCancel, onBa
       <button className="wd-save" ref={saveButton}
               onClick={() => { onSave(time); setCanceled(false); }}>Save reminder</button>
       <p className={reminder ? "wd-note" : "wd-note wd-note-inactive"} role="status">
-        {reminder ? `Bedtime reminder set for ${reminder}.`
-          : canceled ? "Bedtime reminder canceled." : "No bedtime reminder set."}
+        {reminder ? `Bedtime reminder set for ${reminder}`
+          : canceled ? "Bedtime reminder canceled" : "No bedtime reminder set"}
       </p>
       {reminder && <button className="wd-cancel" onClick={cancelReminder}>Cancel reminder</button>}
 
