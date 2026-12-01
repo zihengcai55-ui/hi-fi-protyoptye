@@ -126,7 +126,7 @@ function Home({ go, nights, selectedNight, setSelectedNight, settings, updatePur
           <span>Accessibility</span>
         </button>
       )} />
-      <h1>Screen Wellbeing</h1>
+      <h1 className="home-title">Pause</h1>
 
       <section className="purpose home-card" aria-label="Purpose Check">
         <button className="purpose-primary" onClick={() => go("purpose")}>
