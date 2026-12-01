@@ -64,9 +64,9 @@
 .buddy-roster summary::-webkit-details-marker{display:none}
 .buddy-roster summary:focus-visible{outline:2px solid var(--purple-ink);outline-offset:3px}
 .buddy-roster-count{margin-inline-start:auto;color:var(--muted);font-weight:500}
-.buddy-roster-chevron{flex:none;width:8px;height:8px;margin-inline:2px;border:solid currentColor;border-width:0 2px 2px 0;
+.buddy-roster-chevron,.activity-show-chevron{flex:none;width:8px;height:8px;margin-inline:2px;border:solid currentColor;border-width:0 2px 2px 0;
   transform:translateY(-2px) rotate(45deg)}
-.buddy-roster[open] .buddy-roster-chevron{transform:translateY(2px) rotate(225deg)}
+.buddy-roster[open] .buddy-roster-chevron,.activity-show-more[aria-expanded="true"] .activity-show-chevron{transform:translateY(2px) rotate(225deg)}
 .buddy-roster ul{list-style:none;margin:0;padding:0 18px 8px}
 .buddy-roster li{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;text-align:left}
 .buddy-roster li+li{border-top:1px solid var(--line)}
@@ -79,3 +79,10 @@
 .buddy-roster-invite:hover{text-decoration:underline}
 .buddy-pending{text-align:left;font-weight:650}
 .buddy-pending small{display:block;margin-top:4px;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
+
+.activity-suggestions{margin-top:20px;text-align:left}
+.activity-suggestions h2{margin:0;font-size:1rem}
+.activity-suggestions .pc-row{margin-top:8px}
+.activity-show-more{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;
+  color:var(--purple-ink);font-weight:650}
+.activity-show-more:hover{text-decoration:underline}

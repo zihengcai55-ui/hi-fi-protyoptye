@@ -43,6 +43,8 @@ function CustomActivitySheet({ friend, onSend, onClose }) {
 
 export default function Together({ buddy, update, onBack, backLabel }) {
   const [pick, setPick] = useState(null);
+  const [showMore, setShowMore] = useState(false);
+  const [firstPlan, ...morePlans] = PLANS;
   const friend = buddy.contact;
 
   return (
@@ -51,14 +53,28 @@ export default function Together({ buddy, update, onBack, backLabel }) {
       <h1>Do something together</h1>
       <p className="wd-intro">Swap some scrolling for real time with {friend}</p>
 
-      {PLANS.map((p) => (
-        <button key={p} className="pc-row plan" onClick={() => setPick(p)}>
-          <h4>{p}</h4><span className="chev" aria-hidden="true">›</span>
-        </button>
-      ))}
       <button className="pc-row plan" aria-haspopup="dialog" onClick={() => setPick("custom")}>
         <h4>Create your own activity</h4><span className="chev" aria-hidden="true">＋</span>
       </button>
+
+      <section className="activity-suggestions" aria-labelledby="suggested-activities">
+        <h2 id="suggested-activities">Suggested activities</h2>
+        <button className="pc-row plan" aria-haspopup="dialog" onClick={() => setPick(firstPlan)}>
+          <h4>{firstPlan}</h4><span className="chev" aria-hidden="true">›</span>
+        </button>
+        <button className="activity-show-more" aria-expanded={showMore} aria-controls="more-activities"
+                onClick={() => setShowMore(!showMore)}>
+          {showMore ? "Show fewer" : `Show ${morePlans.length} more`}
+          <span className="activity-show-chevron" aria-hidden="true" />
+        </button>
+        <div id="more-activities" hidden={!showMore}>
+          {morePlans.map((plan) => (
+            <button key={plan} className="pc-row plan" aria-haspopup="dialog" onClick={() => setPick(plan)}>
+              <h4>{plan}</h4><span className="chev" aria-hidden="true">›</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {buddy.plan && (
         <div className="sent activity-sent" role="status">
