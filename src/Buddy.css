@@ -1,10 +1,15 @@
 .buddy-card p{font-size:1.125rem;line-height:1.5}
 .buddy-card{margin-top:2px}
 
-.contact,.check-row{width:100%;display:flex;justify-content:space-between;align-items:center;
+.check-row{width:100%;display:flex;justify-content:space-between;align-items:center;
   background:var(--field);border:1.5px solid var(--line);border-radius:14px;color:var(--ink);padding:0 20px;height:62px}
-.contact b{font-size:1.1875rem}
-.contact span{font-size:0.9375rem;color:var(--muted)}
+.buddy-contacts{display:grid;gap:8px;margin:0;padding:0;min-width:0;border:0;text-align:left}
+.buddy-contacts legend{padding:0;margin-bottom:8px;font-size:1rem;font-weight:700}
+.buddy-contact{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:54px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);cursor:pointer}
+.buddy-contact:has(:checked){border-color:var(--purple-ink);background:var(--purple-bg)}
+.buddy-contact input{width:18px;height:18px;margin:0;accent-color:var(--purple-ink)}
+.buddy-avatar{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--purple-bg);color:var(--purple-ink);font-size:1rem;font-weight:750}
+.buddy-share{margin-top:16px;text-align:left}
 .check-row{margin-top:16px;font-size:1.1875rem}
 
 .box{width:26px;height:26px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center}
@@ -39,4 +44,31 @@
 .activity-sent p{overflow-wrap:anywhere}
 .notice small{display:block;margin-bottom:4px;font-size:0.875rem;color:var(--muted)}
 .sheet-cancel{display:block;width:100%;margin-top:6px;padding:10px;text-align:center;font-size:1rem;font-weight:600;color:var(--muted)}
-.contact span i{margin-left:8px;font-style:normal;font-size:1.25rem;font-weight:700;color:var(--ink)}
+.buddy-connection{display:flex;align-items:center;gap:10px;text-align:left}
+.buddy-connection h2{margin:0}
+.buddy-connection p{color:var(--green-ink);font-size:.875rem}
+.buddy-transfer-note{margin:-10px 0 16px}
+.buddy-change-link{margin-inline-start:auto;min-height:44px;padding:4px;color:var(--purple-ink);font-size:.875rem;font-weight:650}
+.buddy-change-link:hover{text-decoration:underline}
+.buddy-history{margin-top:12px}
+.buddy-address-book{display:grid;gap:8px;margin-bottom:16px}
+.buddy-address-book .pc-row{margin:0}
+.buddy-contact strong,.buddy-connection h2{overflow-wrap:anywhere}
+.buddy-contact small{display:block;margin-top:2px;color:var(--muted);font-size:.8125rem;font-weight:400}
+.sent .buddy-change-link{margin-inline-end:12px;padding-inline:0}
+.sent .cancel{min-height:44px}
+
+.buddy-roster{padding:0}
+.buddy-roster summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 18px;
+  border-radius:inherit;list-style:none;text-align:left;font-weight:700;cursor:pointer}
+.buddy-roster summary::-webkit-details-marker{display:none}
+.buddy-roster summary:focus-visible{outline:2px solid var(--purple-ink);outline-offset:3px}
+.buddy-roster-count{margin-inline-start:auto;color:var(--muted);font-weight:500}
+.buddy-roster-chevron{flex:none;width:8px;height:8px;margin-inline:2px;border:solid currentColor;border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg)}
+.buddy-roster[open] .buddy-roster-chevron{transform:translateY(2px) rotate(225deg)}
+.buddy-roster ul{list-style:none;margin:0;padding:0 18px 8px}
+.buddy-roster li{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;text-align:left}
+.buddy-roster li+li{border-top:1px solid var(--line)}
+.buddy-roster strong{min-width:0;overflow-wrap:anywhere}
+.buddy-active-label{margin-inline-start:auto;color:var(--green-ink);font-size:.875rem;text-align:right}

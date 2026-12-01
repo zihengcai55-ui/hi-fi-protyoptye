@@ -4,7 +4,6 @@ import Sheet from "./Sheet";
 import "./Settings.css";
 import "./Buddy.css";
 
-const FRIEND = "Maya";
 const PLANS = [
   "Walk to campus together · 20 min",
   "Study together, phones away · 50 min",
@@ -12,7 +11,7 @@ const PLANS = [
   "Play football or hit the gym · 1 hr",
 ];
 
-function CustomActivitySheet({ onSend, onClose }) {
+function CustomActivitySheet({ friend, onSend, onClose }) {
   const [name, setName] = useState("");
   const [duration, setDuration] = useState("");
   const activityName = name.trim();
@@ -22,7 +21,7 @@ function CustomActivitySheet({ onSend, onClose }) {
 
   return (
     <Sheet title="Create your own activity" onClose={onClose} cancelLabel="Cancel"
-           actionLabel={`Send plan to ${FRIEND}`} actionDisabled={!activityName || !validDuration}
+           actionLabel={`Send plan to ${friend}`} actionDisabled={!activityName || !validDuration}
            onAction={() => onSend(durationText ? `${activityName} · ${minutes} min` : activityName)}>
       <div className="custom-activity-fields">
         <label>
@@ -44,12 +43,13 @@ function CustomActivitySheet({ onSend, onClose }) {
 
 export default function Together({ buddy, update, onBack, backLabel }) {
   const [pick, setPick] = useState(null);
+  const friend = buddy.contact;
 
   return (
     <>
       <Header backLabel={backLabel} onBack={onBack} />
       <h1>Do something together</h1>
-      <p className="wd-intro">Swap some scrolling for real time with {FRIEND}</p>
+      <p className="wd-intro">Swap some scrolling for real time with {friend}</p>
 
       {PLANS.map((p) => (
         <button key={p} className="pc-row plan" onClick={() => setPick(p)}>
@@ -62,19 +62,19 @@ export default function Together({ buddy, update, onBack, backLabel }) {
 
       {buddy.plan && (
         <div className="sent activity-sent" role="status">
-          <b>Plan sent to {FRIEND}</b>
-          <p>{buddy.plan} · Waiting for {FRIEND} to accept</p>
+          <b>Plan sent to {friend}</b>
+          <p>{buddy.plan} · Waiting for {friend} to accept</p>
           <button className="cancel" onClick={() => update({ plan: null })}>Cancel plan</button>
         </div>
       )}
 
       <p className="hint">Finish a plan together to add a streak day while keeping your app activity private</p>
 
-      {pick === "custom" && <CustomActivitySheet onSend={(plan) => update({ plan })} onClose={() => setPick(null)} />}
+      {pick === "custom" && <CustomActivitySheet friend={friend} onSend={(plan) => update({ plan })} onClose={() => setPick(null)} />}
 
       {pick && pick !== "custom" && (
-        <Sheet title={`Suggest to ${FRIEND}`} onClose={() => setPick(null)}
-               actionLabel={`Send plan to ${FRIEND}`} onAction={() => update({ plan: pick })}>
+        <Sheet title={`Suggest to ${friend}`} onClose={() => setPick(null)}
+               actionLabel={`Send plan to ${friend}`} onAction={() => update({ plan: pick })}>
           <div className="notice">
             <b>{pick}</b>
             <p>If you both finish it, it counts as a streak day</p>

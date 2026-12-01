@@ -78,6 +78,7 @@ const SCREEN_LABELS = {
   goal: "Daily goals",
   schedule: "Focus schedule",
   buddy: "Buddy System",
+  changebuddy: "Invite a friend",
   pattern: "Weekly app activity",
   activity: "Activity details",
   winddown: "Wind Down",
@@ -210,6 +211,7 @@ const validClock = (value) => typeof value === "string" && /^(?:[01]\d|2[0-3]):[
 const FOCUS_SCHEDULES_KEY = "screen-wellbeing:focus-schedules";
 const DAILY_GOALS_KEY = "screen-wellbeing:daily-goals";
 const WIND_DOWN_KEY = "screen-wellbeing:wind-down";
+const BUDDY_KEY = "screen-wellbeing:buddy";
 const DEFAULT_WIND_DOWN = "23:20";
 
 function loadWindDown() {
@@ -297,6 +299,32 @@ function loadSettings() {
   }
 }
 
+function loadBuddy() {
+  const initial = { contact: null, connections: [], pending: null, pendingFromContacts: false, shareBeforeConnecting: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(BUDDY_KEY));
+    const savedContact = typeof saved?.contact === "string" ? saved.contact.trim() : "";
+    const savedConnections = Array.isArray(saved?.connections) ? saved.connections : savedContact
+      ? [{ name: savedContact, share: saved.share, demoHistory: saved.demoHistory }]
+      : [];
+    const connections = savedConnections
+      .filter((entry) => typeof entry?.name === "string" && entry.name.trim())
+      .map((entry) => ({
+        name: entry.name.trim(), share: entry.share === true, demoHistory: entry.demoHistory === true, left: 1, plan: null,
+      }));
+    const pending = typeof saved?.pending === "string" ? saved.pending.trim() : "";
+    return {
+      contact: connections.some(({ name }) => name === savedContact) ? savedContact : connections[0]?.name ?? null,
+      connections,
+      pending: pending && !connections.some(({ name }) => name === pending) ? pending : null,
+      pendingFromContacts: saved?.pendingFromContacts === true,
+      shareBeforeConnecting: (saved?.shareBeforeConnecting ?? saved?.share) === true,
+    };
+  } catch {
+    return initial;
+  }
+}
+
 export default function App() {
   const [screen, setScreen] = useState("home");
   const [accessibility, setAccessibility] = useState(loadAccessibility);
@@ -315,7 +343,10 @@ export default function App() {
   const [week, setWeek] = useState(0);          // Weekly Pattern: 0 = this week
   const [activity, setActivity] = useState(null); // the cell or day that was tapped
   const [goalFrom, setGoalFrom] = useState("details"); // where the goal screen's Back button returns to
-  const [buddy, setBuddy] = useState({ status: "idle", share: false, left: 1, plan: null }); // sharing starts off
+  const [buddyState, setBuddy] = useState(loadBuddy);
+  const { contact, connections, pending, pendingFromContacts, shareBeforeConnecting } = buddyState;
+  const activeBuddy = connections.find(({ name }) => name === contact);
+  const buddy = { ...buddyState, ...activeBuddy, share: activeBuddy?.share ?? shareBeforeConnecting };
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -325,7 +356,7 @@ export default function App() {
     saveAccessibility(accessibility);
   }, [accessibility]);
 
-  const page = screen === "buddy" && buddy.status === "connected" ? "buddy-connected" : screen;
+  const page = screen === "buddy" && buddy.contact ? "buddy-connected" : screen;
   useLayoutEffect(() => {
     if (previousPage.current === page) return;
     previousPage.current = page;
@@ -363,6 +394,17 @@ export default function App() {
     }
   }, [goals]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(BUDDY_KEY, JSON.stringify({
+        contact, pending, pendingFromContacts, shareBeforeConnecting,
+        connections: connections.map(({ name, share, demoHistory }) => ({ name, share, demoHistory })),
+      }));
+    } catch {
+      // The connection remains available during the current session.
+    }
+  }, [contact, connections, pending, pendingFromContacts, shareBeforeConnecting]);
+
   function updateWindDown(time) {
     setReminder(time);
     try {
@@ -386,7 +428,47 @@ export default function App() {
       };
     });
 
-  const updateBuddy = (patch) => setBuddy((b) => ({ ...b, ...patch }));
+  function updateActiveBuddy(patch) {
+    setBuddy((previous) => ({
+      ...previous,
+      connections: previous.connections.map((entry) => entry.name === contact ? { ...entry, ...patch } : entry),
+    }));
+  }
+
+  function inviteBuddy(name, fromContacts) {
+    setBuddy((previous) => previous.pending || previous.connections.some((entry) => entry.name === name)
+      ? previous
+      : { ...previous, pending: name, pendingFromContacts: fromContacts });
+    setScreen("buddy");
+  }
+
+  function cancelBuddyInvite() {
+    setBuddy((previous) => ({ ...previous, pending: null, pendingFromContacts: false }));
+    setScreen("buddy");
+  }
+
+  function acceptBuddyInvite() {
+    setBuddy((previous) => {
+      if (!previous.pending) return previous;
+      const name = previous.pending;
+      const connection = {
+        name,
+        demoHistory: name === "Maya" && !previous.pendingFromContacts,
+        share: !previous.contact && previous.shareBeforeConnecting,
+        left: 1,
+        plan: null,
+      };
+      return {
+        ...previous,
+        contact: name,
+        connections: [...previous.connections, connection],
+        pending: null,
+        pendingFromContacts: false,
+        shareBeforeConnecting: false,
+      };
+    });
+    setScreen("buddy");
+  }
 
   function saveGoals(limits) {
     setGoals((previous) => ({ ...previous, ...limits }));
@@ -429,13 +511,17 @@ export default function App() {
                                Object.fromEntries(Object.entries(previous).filter(([name]) => name !== app))
                              )} />;
   else if (screen === "together")
-    content = <Together buddy={buddy} update={updateBuddy} onBack={() => setScreen(togetherFrom)}
+    content = <Together buddy={buddy} update={updateActiveBuddy} onBack={() => setScreen(togetherFrom)}
                         backLabel={SCREEN_LABELS[togetherFrom]} />;
-  else if (screen === "buddy") {
-    const BuddyPage = buddy.status === "connected" ? BuddyHome : BuddySystem;
-    content = <BuddyPage buddy={buddy} update={updateBuddy} go={go}
+  else if (screen === "changebuddy")
+    content = <BuddySystem buddy={buddy} onAccept={acceptBuddyInvite} onInvite={inviteBuddy} onCancel={cancelBuddyInvite}
+                           onShare={(share) => setBuddy((previous) => ({ ...previous, shareBeforeConnecting: share }))}
+                           onBack={() => setScreen("buddy")} backLabel="Buddy System" />;
+  else if (screen === "buddy")
+    content = <BuddyHome key={contact} buddy={buddy} update={updateActiveBuddy} go={go}
+                         onSelectBuddy={(name) => setBuddy((previous) => ({ ...previous, contact: name }))}
+                         onCancelInvite={cancelBuddyInvite}
                          onBack={() => setScreen(buddyFrom)} backLabel={SCREEN_LABELS[buddyFrom]} />;
-  }
   else if (screen === "pattern")
     content = <PatternMap week={week} setWeek={setWeek} selected={activity} goals={goals} selectedNight={night.date} go={go}
                           open={(sel) => { setActivity(sel); setScreen("activity"); }} />;
@@ -455,7 +541,7 @@ export default function App() {
       <PhoneSimulator settings={settings} goals={goals} schedules={focusSchedules}
                       showClock={screen === "workmode" || screen === "schedule"}
                       showWindDownPreview={screen === "winddown"} windDownReminder={reminder}
-                      openBuddy={() => go(buddy.status === "connected" ? "together" : "buddy")} />
+                      openBuddy={() => go(buddy.contact ? "together" : "buddy")} />
     </div>
   );
 }
