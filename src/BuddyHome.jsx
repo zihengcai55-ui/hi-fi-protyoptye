@@ -59,11 +59,7 @@ export default function BuddyHome({ buddy, update, go, onSelectBuddy, onCancelIn
             <h2>{friend}</h2>
             <p>Connected</p>
           </div>
-          <button className="buddy-change-link" onClick={() => go("changebuddy")}>
-            {pending ? "View invitation" : "Invite a friend"}
-          </button>
         </div>
-        {pending && <p className="hint">Invitation sent to {pending}</p>}
         {hasDemoHistory && (
           <div className="buddy-history">
             <p>3-day shared streak · 1 streak freeze left</p>
@@ -98,7 +94,19 @@ export default function BuddyHome({ buddy, update, go, onSelectBuddy, onCancelIn
             </li>
           ))}
         </ul>
+        {!pending && (
+          <button className="buddy-roster-invite" onClick={() => go("changebuddy")}>
+            Invite a friend <span className="chev" aria-hidden="true">›</span>
+          </button>
+        )}
       </details>
+
+      {pending && (
+        <button className="pc-row buddy-pending" onClick={() => go("changebuddy")}>
+          <span>Invitation pending <small>{pending}</small></span>
+          <span className="chev" aria-hidden="true">›</span>
+        </button>
+      )}
 
       <section className="pc-card buddy-card spaced-card">
         <h2>Weekly progress</h2>
