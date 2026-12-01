@@ -46,12 +46,19 @@ function Chart({ nights, selected, onSelect }) {
              aria-label={`${nights[i].label}: ${nights[i].min} minutes past bedtime`}
              onClick={() => onSelect(i)}
              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect(i))}>
-            <circle cx={p.x} cy={p.y} r="18" fill="transparent" />
-            <circle cx={p.x} cy={p.y} r={on ? 6 : 4.5}
+            <rect className="chart-day-target" x={p.x - (step - 4) / 2} y={0}
+                  width={step - 4} height={H - 1} rx={7} />
+            {on && (
+              <>
+                <circle cx={p.x} cy={p.y} r={9} fill="var(--blue-bg)" stroke="currentColor" strokeWidth="1.5" />
+                <rect x={p.x - 17} y={base + 8} width={34} height={22} rx={7} fill="currentColor" />
+              </>
+            )}
+            <circle cx={p.x} cy={p.y} r={on ? 5 : 4.5}
                     fill={on ? "currentColor" : "var(--blue-bg)"}
                     stroke="currentColor" strokeWidth="2" />
             <text x={p.x} y={base + 23} textAnchor="middle" fontSize="12"
-                  fontWeight={on ? 700 : 500} fill="currentColor" fillOpacity={on ? 1 : 0.8}>
+                  fontWeight={on ? 700 : 500} fill={on ? "var(--blue-bg)" : "currentColor"}>
               {nights[i].day}
             </text>
           </g>

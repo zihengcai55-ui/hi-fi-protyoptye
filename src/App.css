@@ -87,6 +87,9 @@ h1{font-size:2.125rem;line-height:1.1;font-weight:800;letter-spacing:-.02em;marg
 .sub{font-size:0.9375rem;color:var(--ink);margin:0 0 10px}
 .last{font-size:0.875rem;font-weight:700;margin:0 0 2px}
 svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart-day-target{fill:transparent}
+.chart .pt:focus-visible{outline:none}
+.chart .pt:focus-visible .chart-day-target{stroke:currentColor;stroke-width:2;stroke-dasharray:3 3}
 .pt{cursor:pointer}
 .divider{border:0;border-top:1px solid var(--blue-line);margin:6px 0 14px}
 .details{font-weight:700;font-size:1rem;color:var(--blue-ink)}
