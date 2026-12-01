@@ -51,6 +51,8 @@
 .buddy-change-link{margin-inline-start:auto;min-height:44px;padding:4px;color:var(--purple-ink);font-size:.875rem;font-weight:650}
 .buddy-change-link:hover{text-decoration:underline}
 .buddy-history{margin-top:12px}
+.buddy-streak-empty{padding-top:12px;border-top:1px solid var(--line);text-align:left}
+.buddy-streak-empty p{margin-top:4px;font-size:.9375rem}
 .buddy-address-book{display:grid;gap:8px;margin-bottom:16px}
 .buddy-address-book .pc-row{margin:0}
 .buddy-contact strong,.buddy-connection h2{overflow-wrap:anywhere}

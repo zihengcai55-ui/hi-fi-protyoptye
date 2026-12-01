@@ -60,7 +60,7 @@ export default function BuddyHome({ buddy, update, go, onSelectBuddy, onCancelIn
             <p>Connected</p>
           </div>
         </div>
-        {hasDemoHistory && (
+        {hasDemoHistory ? (
           <div className="buddy-history">
             <p>3-day shared streak · 1 streak freeze left</p>
             <div className="days">
@@ -71,6 +71,11 @@ export default function BuddyHome({ buddy, update, go, onSelectBuddy, onCancelIn
                 </span>
               ))}
             </div>
+          </div>
+        ) : (
+          <div className="buddy-history buddy-streak-empty">
+            <strong>No shared streak yet</strong>
+            <p>Meet your goals on the same day to start a streak</p>
           </div>
         )}
       </section>
